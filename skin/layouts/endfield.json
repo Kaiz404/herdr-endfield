@@ -144,6 +144,16 @@
                       "role": "report"
                     }
                   }
+                },
+                {
+                  "id": "map-wide",
+                  "type": "block",
+                  "content": {
+                    "mod": "endfield",
+                    "props": {
+                      "role": "mapwide"
+                    }
+                  }
                 }
               ]
             },
@@ -167,6 +177,16 @@
                       "type": "block",
                       "content": {
                         "mod": "changes"
+                      }
+                    },
+                    {
+                      "id": "map",
+                      "type": "block",
+                      "content": {
+                        "mod": "endfield",
+                        "props": {
+                          "role": "map"
+                        }
                       }
                     }
                   ],

@@ -83,6 +83,7 @@ export class TabMenu {
 const PANELS = [
   { id: "files", label: "Files" },
   { id: "changes", label: "Changes" },
+  { id: "map", label: "Map" },
 ];
 
 export default class Tabs {
@@ -252,7 +253,7 @@ export default class Tabs {
       ? Math.max(0, (rootNode.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
       : 0;
     const panel = find(rootNode, "panel"), body = find(rootNode, "panel-body");
-    const enabled = shared("workspace.panels") ?? ["files", "changes"];
+    const enabled = [...(shared("workspace.panels") ?? ["files", "changes"]), "map"];
     this.syncPanel(space, panel, body, enabled);
     // Game pills: an open panel's pill is ink, a closed one an outline.
     const toggle = (id, label, on, action) => pill(C, id, label, { kind: on ? "ink" : "ghost", knob: null, action: () => { if (!on) cue("tick"); action(); } });
