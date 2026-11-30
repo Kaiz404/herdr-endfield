@@ -240,9 +240,10 @@ export class MapPanel {
         .child(h_flex().min_w(0).gap(6).items_center().when(l.asking, (el) => el.child(hazard(C, 4, 11))).child(sub));
       return [node, label];
     });
-    return div().relative().w_full().h(baseY + 24)
+    return div().relative().w_full().h(baseY + 24 + (trunk.folded ? 18 : 0))
       .children([...rows, ...rails, ...tips])
-      .when(n > 1, (el) => el.child(div().absolute().left(labelX).top(baseY - 4).child(micro(`◀ forked from ${trunk.branch}`, C.muted))));
+      .when(n > 1, (el) => el.child(div().absolute().left(labelX).top(baseY - 4).child(micro(`◀ forked from ${trunk.branch}`, C.muted))))
+      .when(trunk.folded > 0, (el) => el.child(div().absolute().left(labelX).top(baseY + 14).child(micro(`+${trunk.folded} idle worktrees`, C.dim))));
   }
 
   card(C, lane, repo) {
@@ -333,14 +334,14 @@ export class MapWide {
         const fx = ax.x(l.events[0]?.at ?? l.lastAt ?? ax.start);
         const end = l.events.find((e) => e.kind === "merged" || e.kind === "closed");
         endX = end ? ax.x(end.at) : x1;
-        const gone = l.stage === "removed";
-        fore.push(vline(fx, trunkY, y - trunkY, C.flow, o, false));
+        const gone = l.stage === "removed", quiet = l.stage === "idle";
+        fore.push(vline(fx, trunkY, y - trunkY, quiet ? C.muted : C.flow, o, false));
         const ph = phases(l, now).filter((p) => p.phase !== "merged");
         const rail = ph.length ? ph : [{ from: null, to: null, phase: "work" }];
         rail.forEach((p, i) => {
           const from = p.from == null ? fx : ax.x(p.from), to = p.to == null ? endX : Math.min(endX, ax.x(p.to));
           const last = i === rail.length - 1 && !end;
-          fore.push(hline(from, y, to - from, last && l.asking ? C.signal : C[PHASE_HUE[p.phase]], o, false));
+          fore.push(hline(from, y, to - from, last && l.asking ? C.signal : quiet ? C.muted : C[PHASE_HUE[p.phase]], o, false));
         });
         if (end?.kind === "merged") {
           fore.push(vline(endX, trunkY, y - trunkY, gone ? C.muted : C.fresh, o, gone), ring(C.raised, endX, trunkY, 12, gone ? C.muted : C.fresh, o));
@@ -368,7 +369,9 @@ export class MapWide {
           .child(h_flex().gap(6).items_center().when(l.asking, (el) => el.child(hazard(C, 4, 10))).child(statusMark(C, lead.status, { size: 10 }) ?? div())));
       }
     });
-    return { back, fore, bottom: ly(repo.lanes.length - 1) + WIDE.tail };
+    const folded = repo.lanes[0]?.folded ?? 0;
+    if (folded) fore.push(div().absolute().left(28).top(ly(repo.lanes.length - 1) + 30).child(micro(`+${folded} idle worktrees`, C.dim)));
+    return { back, fore, bottom: ly(repo.lanes.length - 1) + WIDE.tail + (folded ? 16 : 0) };
   }
 
   render(cx) {
@@ -388,7 +391,8 @@ export class MapWide {
     });
     const height = Math.max(top, 200);
     const axis = [
-      ...ax.ticks.flatMap((t) => [div().absolute().left(ax.x(t.at)).top(0).w(1).h(height).bg(C.hair), div().absolute().left(ax.x(t.at) + 4).top(0).child(micro(t.label, C.muted))]),
+      // A tick right before now would print under the Now label.
+      ...ax.ticks.filter((t) => ax.x(t.at) < x1 - 60).flatMap((t) => [div().absolute().left(ax.x(t.at)).top(0).w(1).h(height).bg(C.hair), div().absolute().left(ax.x(t.at) + 4).top(0).child(micro(t.label, C.muted))]),
       div().absolute().left(x1 - 1).top(16).w(2).h(height - 16).bg(C.signal),
       div().absolute().left(x1 + 6).top(0).child(spaced(["Now", clock(now, now)], C.text, { gap: 5 })),
     ];

@@ -52,16 +52,32 @@ const pr = (number, branch, state, openedAt, closedAt = null) => ({ number, bran
 const base = (over = {}) => ({ repo: "r", trunk: "main", worktrees: [tree("D:/code/repo", "main")], info: {}, prs: [], members: [], now: NOW, ...over });
 const byBranch = (lanes) => Object.fromEntries(lanes.map((l) => [l.branch, l]));
 
-test("stage: a worktree with no PR is working; a draft or open PR is in review", () => {
+test("stage: a worktree with an agent and no PR is working, one with neither is idle; a draft or open PR is in review", () => {
   const L = byBranch(buildLanes(base({
-    worktrees: [tree("D:/code/repo", "main"), tree("D:/code/a", "a"), tree("D:/code/b", "b"), tree("D:/code/c", "c")],
+    worktrees: [tree("D:/code/repo", "main"), tree("D:/code/a", "a"), tree("D:/code/b", "b"), tree("D:/code/c", "c"), tree("D:/code/d", "d")],
     prs: [pr(1, "b", "draft", NOW - H), pr(2, "c", "open", NOW - H)],
+    members: [{ address: "t1", folder: "D:/code/a", status: "working" }],
   })));
   assert.equal(L.main.stage, "trunk");
   assert.equal(L.a.stage, "working");
+  assert.equal(L.d.stage, "idle");
   assert.equal(L.b.stage, "review");
   assert.equal(L.c.stage, "review");
   assert.deepEqual(look(L.a).word(L.a), ["Working"]);
+  assert.deepEqual(look(L.d).word(L.d), ["Idle"]);
+});
+
+test("idle worktrees past maxIdle fold into a count on the trunk, newest kept, while working ones all stay", () => {
+  const idle = [1, 2, 3, 4, 5].map((n) => tree(`D:/code/i${n}`, `i${n}`));
+  const info = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`i${n}`, { lastAt: NOW - n * H }]));
+  const lanes = buildLanes(base({
+    worktrees: [tree("D:/code/repo", "main"), ...idle, tree("D:/code/w", "w")],
+    info, maxIdle: 2,
+    members: [{ address: "t1", folder: "D:/code/w", status: "working" }],
+  }));
+  assert.deepEqual(lanes.map((l) => l.branch), ["main", "w", "i1", "i2"]);
+  assert.equal(lanes[0].folded, 3);
+  assert.equal(buildLanes(base({ worktrees: [tree("D:/code/repo", "main"), idle[0]] }))[0].folded, 0);
 });
 
 test("stage: a blocked agent on a lane overlays it with Needs you in the signal hue", () => {

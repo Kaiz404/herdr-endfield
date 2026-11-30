@@ -9,7 +9,8 @@
 /**
  * @typedef {{ id: string, repo: string, branch: string | null, trunk: boolean, worktree: string | null,
  *   forkAt: number | null, lastAt: number | null, ahead: number, behind: number, pr: Pr | null,
- *   members: Member[], stage: keyof typeof STAGE, asking: boolean, events: LaneEvent[] }} Lane
+ *   members: Member[], stage: keyof typeof STAGE, asking: boolean, events: LaneEvent[], folded?: number }} Lane
+ * `folded` is on the trunk lane only: how many idle worktrees past `maxIdle` are left undrawn.
  */
 
 const DAY = 86400000;
@@ -22,6 +23,7 @@ const HOUR = 3600000;
 export const STAGE = {
   trunk: { word: () => ["Trunk"], hue: "text" },
   working: { word: () => ["Working"], hue: "flow" },
+  idle: { word: () => ["Idle"], hue: "muted" },
   review: { word: (l) => [l.pr?.state === "draft" ? "PR draft" : "PR open"], hue: "text" },
   cleanup: { word: (l) => [l.pr?.state === "closed" ? "Closed" : "Merged", "cleanup due"], hue: "fresh" },
   removed: { word: () => ["Removed"], hue: "muted" },
@@ -100,7 +102,7 @@ function eventsOf(forkAt, pr) {
  * `shippedWithin` ms, at most `maxShipped` of them; one still on disk shows until it is removed.
  * A closed, unmerged PR with no worktree is dropped. Members working outside every worktree are not on any lane.
  */
-export function buildLanes({ repo, trunk, worktrees, info = {}, prs = [], members = [], now, shippedWithin = 7 * DAY, maxShipped = 4 }) {
+export function buildLanes({ repo, trunk, worktrees, info = {}, prs = [], members = [], now, shippedWithin = 7 * DAY, maxShipped = 4, maxIdle = 3 }) {
   const live = worktrees.filter((w) => !w.prunable);
   const byAddress = new Map(members.map((m) => [m.address, m]));
   const crew = new Map();
@@ -119,13 +121,14 @@ export function buildLanes({ repo, trunk, worktrees, info = {}, prs = [], member
 
   const onDisk = live.filter((w) => w !== trunkTree);
   const branches = new Set(onDisk.map((w) => w.branch).filter(Boolean));
-  const active = [], shipped = [];
+  const active = [], idle = [], shipped = [];
   for (const w of onDisk) {
     const i = (w.branch && info[w.branch]) ?? {};
     const pr = w.branch ? prFor(w.branch, prs) : null;
-    const stage = !pr ? "working" : pr.state === "draft" || pr.state === "open" ? "review" : "cleanup";
-    const l = lane({ branch: w.branch, trunk: false, stage, worktree: w.path, pr, members: crew.get(norm(w.path)) ?? [], forkAt: i.forkAt ?? null, lastAt: i.lastAt ?? null, ahead: i.ahead ?? 0, behind: i.behind ?? 0 });
-    (stage === "cleanup" ? shipped : active).push(l);
+    const crewHere = crew.get(norm(w.path)) ?? [];
+    const stage = !pr ? (crewHere.length ? "working" : "idle") : pr.state === "draft" || pr.state === "open" ? "review" : "cleanup";
+    const l = lane({ branch: w.branch, trunk: false, stage, worktree: w.path, pr, members: crewHere, forkAt: i.forkAt ?? null, lastAt: i.lastAt ?? null, ahead: i.ahead ?? 0, behind: i.behind ?? 0 });
+    ({ cleanup: shipped, idle }[stage] ?? active).push(l);
   }
   const gone = [...new Set(prs.map((p) => p.branch))]
     .filter((b) => b !== trunk && !branches.has(b))
@@ -136,9 +139,12 @@ export function buildLanes({ repo, trunk, worktrees, info = {}, prs = [], member
     .map((p) => lane({ branch: p.branch, trunk: false, stage: "removed", pr: p, forkAt: p.openedAt, lastAt: p.closedAt }));
   shipped.push(...gone);
 
-  active.sort((a, b) => (b.lastAt ?? -Infinity) - (a.lastAt ?? -Infinity));
+  const recent = (a, b) => (b.lastAt ?? -Infinity) - (a.lastAt ?? -Infinity);
+  active.sort(recent);
+  idle.sort(recent);
   shipped.sort((a, b) => (b.pr?.closedAt ?? 0) - (a.pr?.closedAt ?? 0));
-  return [head, ...active, ...shipped];
+  head.folded = Math.max(0, idle.length - maxIdle);
+  return [head, ...active, ...idle.slice(0, maxIdle), ...shipped];
 }
 
 const PHASE = { fork: "work", pr: "review", merged: "merged", closed: "merged" };
