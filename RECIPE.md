@@ -206,8 +206,10 @@ rendered at 4x. It is a schematic, not a screenshot.
   ruler; then per repo (a numbered square and the name when there are
   several) the trunk as a 2px ink line on the left and each branch a lane
   forking off it, 54px rows, lanes 16px apart: live branches newest commit
-  first, then branches shipped in the last 7 days (at most 4 with no
-  worktree left). A lane's hue is its stage: Working blue, PR open ink,
+  first, then the 3 newest idle worktrees (no agent, no PR; the rest fold
+  into `+n idle worktrees`), then branches shipped in the last 7 days (at
+  most 4 with no worktree left). A lane's hue is its stage: Working blue
+  (an agent is in it), Idle muted, PR open ink,
   Merged and cleanup due orange (it joins the trunk with a ring), Removed
   muted and dashed with its name struck through; a lane whose agent needs
   input is yellow and reads `Needs you`. The agent working in the worktree
