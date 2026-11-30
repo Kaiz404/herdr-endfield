@@ -200,6 +200,34 @@ rendered at 4x. It is a schematic, not a screenshot.
   turn, and the status. Children stay under their parent whatever the sort.
   46px rows, 30px on one line past 12 agents; it scrolls. Output and rate exist
   for Claude Code agents only; others read `—`.
+- **Map**: a Map pill beside Files and Changes opens the right panel on
+  every git worktree of the repos the open panes are in. `// Branch rails`
+  with an Expand pill (ink while the wide view is open) and a `Now` tick
+  ruler; then per repo (a numbered square and the name when there are
+  several) the trunk as a 2px ink line on the left and each branch a lane
+  forking off it, 54px rows, lanes 16px apart: live branches newest commit
+  first, then branches shipped in the last 7 days (at most 4 with no
+  worktree left). A lane's hue is its stage: Working blue, PR open ink,
+  Merged and cleanup due orange (it joins the trunk with a ring), Removed
+  muted and dashed with its name struck through; a lane whose agent needs
+  input is yellow and reads `Needs you`. The agent working in the worktree
+  sits at the lane's tip as a 20px chip (else a diamond), with its label,
+  status mark and a `+n` for more; the PR is a badge (`#87 draft` dashed,
+  open blue, merged solid ink, `No PR`, `Base` for the trunk). Click a lane:
+  a card under the rails with a 3px bar in its hue, the stage, `+ahead -behind
+  vs main`, the branch, a hazard box when an agent needs you, each agent
+  (click to focus its pane), and Focus pane (Answer, yellow, when one needs
+  you) and Open PR (`gh pr view --web`, on the click). An ink hatch footer
+  counts Working, Needs you, In review and Cleanup lanes. Expand covers the
+  work area like the Report (same frame and close disc) with the same lanes
+  along a real time axis: forks on the left, a 2px yellow `Now` line on the
+  right, ticks on whole hours or weekdays at midnight, each rail coloured by
+  phase (work blue, review ink), merged lanes rising into the trunk at their
+  merge, pins at each event (labelled for the selected lane), the agent chip
+  at the tip with its task and status, and a legend. A lane clicked in
+  either view is selected in both. Git is read every 20 seconds, only while
+  the map is in view; without gh (missing, signed out, or a remote machine)
+  one muted line says PR state needs gh.
 - **Dispatch**: a 660px paper dialog with two corner brackets, `// Dispatch`
   under the engine line (`hc send` then a dimmer `to a running agent`, or `hc run`
   then `new agent in a space`) and a barcode, a Send to agent / New agent switch and a round

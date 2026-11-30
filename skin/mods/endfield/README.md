@@ -10,7 +10,7 @@ routes to `toast`. Paper chrome, ink terminal cards, one acid yellow that means
 
 - `main.js` routes a role to its class: `boot`, `brand`, `footer`, `spaces`,
   `agents`, `sortmenu`, `squadmenu`, `squad`, `card`, `tabs`, `pane`, `panemenu`, `status`, `toast`,
-  `cutin`, `report`, `dispatch`, `comms`, `transcript`, `action`, `archived`,
+  `cutin`, `report`, `map`, `mapwide`, `dispatch`, `comms`, `transcript`, `action`, `archived`,
   `account`, `link`, `dock`.
 - Two roles open as panes, `comms` and `transcript` (`pane.split` with `mod:
   "endfield"` and the role in props). `panes()` reports a mod pane's mod but not
@@ -42,7 +42,7 @@ routes to `toast`. Paper chrome, ink terminal cards, one acid yellow that means
   as `endfield.waiting`). Sends and typed actions gate on `herdrStatus`, Herdr's own.
   The session card's Tasks section and the Squads task count read `fleet.js
   taskView` over `tasksOf(session)`.
-- Eight modules hold the rules with no Herdr import, so `tests/` runs them under
+- Nine modules hold the rules with no Herdr import, so `tests/` runs them under
   `node --test` (CI and `verify.mjs --static` too): `fleet.js` (the `STATUS`
   table, agent status to word, glyph kind, bar colour, entrance effect and rank,
   and the roster), `orders.js` (Dispatch's argv and the transcript pane's
@@ -54,7 +54,9 @@ routes to `toast`. Paper chrome, ink terminal cards, one acid yellow that means
   which windows show, when one has reset, how time to reset reads),
   `hovercard.js` (which rows get a session card and what each kind offers, the
   card's view model: `headerOf`, `toolsView` and `recentView`, whose card is up, when a press takes it away, and `cardPlace`: where its window goes
-  and how tall it is for a window height) and
+  and how tall it is for a window height), `worktrees.js` (the Map's lanes:
+  git's worktree list and gh's PR list in, lanes out, each with its `STAGE`
+  row, events, phases and agents, and the wide view's time axis) and
   `squads.js` (below).
 - The session card's window has a fixed place and height, set when it opens:
   Herdr has no call that moves or resizes an open overlay, and tells the card
@@ -196,7 +198,11 @@ routes to `toast`. Paper chrome, ink terminal cards, one acid yellow that means
   the plain slab), `cutin.js` (the needs-input skill caption), `comms.js` (the
   message log Dispatch writes and the Comms pane), `report.js` (the oversight screen: a block in the
   layout's `work-stack`, beside `main`, so it covers the work area at any size;
-  `toggleReport()` selects it).
+  `toggleReport()` selects it), `map.js` (Map: `map` is the right panel's
+  branch rails, `mapwide` its Expand, a third `work-stack` child that
+  `toggleMap()` selects; one store all copies share reads git and gh at most
+  every 15s while either is in view, and publishes `endfield.map` when it
+  changed; the selected lane is the shared key `endfield.map.sel`).
 - `transcript.js` is the transcript pane: a Claude Code sub-agent's transcript,
   read-only, with a follow-up box at its foot that sends to the parent
   (`relayOrder()` in `orders.js`). `tools/probe.mjs` reads the file for it.
