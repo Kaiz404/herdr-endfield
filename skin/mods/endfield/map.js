@@ -184,11 +184,11 @@ const vline = (x, y, h, color, o, dashed) => (dashed
 const hline = (x, y, w, color, o, dashed) => (dashed
   ? div().absolute().left(x).top(y).w(Math.max(0, w)).h(0).border_t(1).border_dashed().border_color(color).opacity(o)
   : div().absolute().left(x).top(y - 1).w(Math.max(0, w)).h(2).bg(color).opacity(o));
-const ring = (C, x, y, d, color, o) => div().absolute().left(x - d / 2).top(y - d / 2).size(d).rounded_full().bg(C.ground).border(2).border_color(color).opacity(o);
-// An event or an agentless tip: a diamond, hollow when `hollow`.
-const diamond = (C, x, y, d, color, o, hollow) => div().absolute().left(x - d / 2).top(y - d / 2).size(d).opacity(o)
+// A merge ring and a hollow diamond are filled with the ground they sit on (`bg`).
+const ring = (bg, x, y, d, color, o) => div().absolute().left(x - d / 2).top(y - d / 2).size(d).rounded_full().bg(bg).border(2).border_color(color).opacity(o);
+const diamond = (bg, x, y, d, color, o, hollow) => div().absolute().left(x - d / 2).top(y - d / 2).size(d).opacity(o)
   .child(svg(`${ASSETS}/diamond.svg`).absolute().left(0).top(0).size(d).text_color(color))
-  .when(hollow, (el) => el.child(svg(`${ASSETS}/diamond.svg`).absolute().left(d / 4).top(d / 4).size(d / 2).text_color(C.ground)));
+  .when(hollow, (el) => el.child(svg(`${ASSETS}/diamond.svg`).absolute().left(d / 4).top(d / 4).size(d / 2).text_color(bg)));
 
 function repoHead(C, repo, i) {
   return h_flex().gap(8).items_center().py(6)
@@ -224,13 +224,13 @@ export class MapPanel {
       if (l.trunk) return;
       const x = lane0 + k * step, c = hueOf(C, l), o = dimOf(l, sel), gone = l.stage === "removed";
       rails.push(vline(x, cy(k), forkY(k) - cy(k), c, o, gone), hline(lane0, forkY(k), x - lane0, c, o, gone));
-      if (l.pr?.state === "merged") rails.push(hline(lane0, cy(k), x - lane0, c, o, gone), ring(C, lane0, cy(k), 10, c, o));
+      if (l.pr?.state === "merged") rails.push(hline(lane0, cy(k), x - lane0, c, o, gone), ring(C.ground, lane0, cy(k), 10, c, o));
     });
     const tips = lanes.flatMap((l, k) => {
       const x = l.trunk ? lane0 : lane0 + k * step, lead = leadOf(l), o = dimOf(l, sel);
       const node = lead
         ? div().absolute().left(x - 10).top(cy(k) - 10).opacity(o).child(chip(C, lead.ident, lead.status, { size: 20, ground: C.ground }))
-        : diamond(C, x, cy(k), 16, hueOf(C, l), o, l.stage === "removed");
+        : diamond(C.ground, x, cy(k), 16, hueOf(C, l), o, l.stage === "removed");
       const sub = lead
         ? h_flex().min_w(0).gap(6).items_center().child(micro(lead.label, C.muted).flex_none()).child(statusMark(C, lead.status, { size: 10 }) ?? div())
           .when(l.members.length > 1, (el) => el.child(micro(`+${l.members.length - 1}`, C.muted)))
@@ -343,13 +343,13 @@ export class MapWide {
           fore.push(hline(from, y, to - from, last && l.asking ? C.signal : C[PHASE_HUE[p.phase]], o, false));
         });
         if (end?.kind === "merged") {
-          fore.push(vline(endX, trunkY, y - trunkY, gone ? C.muted : C.fresh, o, gone), ring(C, endX, trunkY, 12, gone ? C.muted : C.fresh, o));
+          fore.push(vline(endX, trunkY, y - trunkY, gone ? C.muted : C.fresh, o, gone), ring(C.raised, endX, trunkY, 12, gone ? C.muted : C.fresh, o));
           if (gone) fore.push(hline(endX, y, x1 - endX, hueOf(C, l), o * 0.6, true));
         }
         let lastX = -Infinity, row = 0;
         for (const e of l.events) {
           const x = ax.x(e.at);
-          fore.push(diamond(C, x, y, 10, C[PIN_HUE[e.kind]], o, on));
+          fore.push(diamond(C.ground, x, y, 10, C[PIN_HUE[e.kind]], o, on));
           if (!on) continue;
           row = x - lastX < 74 ? (row + 1) % 2 : 0;
           lastX = x;
