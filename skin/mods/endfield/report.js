@@ -14,10 +14,15 @@ import { DENSE_AT, fmtTokens, rank } from "./fleet.js";
 import { openArchived } from "./actions.js";
 import { askPane } from "./docking.js";
 
-export const REPORT = { stack: "work-stack", work: "main", report: "report" };
-export const toggleReport = (open) => run("layout.select", { stack: REPORT.stack, child: open ? REPORT.report : REPORT.work });
-/** The panes back in view if the report covers them: every action that focuses an agent runs this first. */
-export const showWork = () => { if (find(layout(), REPORT.stack)?.active === REPORT.report) toggleReport(false); };
+export const REPORT = { stack: "work-stack", work: "main", report: "report", map: "map-wide" };
+const select = (child) => run("layout.select", { stack: REPORT.stack, child });
+export const toggleReport = (open) => select(open ? REPORT.report : REPORT.work);
+export const toggleMap = (open) => select(open ? REPORT.map : REPORT.work);
+/** The panes back in view if the report or the map covers them: every action that focuses an agent runs this first. */
+export const showWork = () => {
+  const on = find(layout(), REPORT.stack)?.active;
+  if (on && on !== REPORT.work) select(REPORT.work);
+};
 /** Focuses an agent's pane, shows a hidden one again (the agents list runs it), or peeks a child that has none, with the panes in view. */
 export function goTo(m) {
   showWork();
