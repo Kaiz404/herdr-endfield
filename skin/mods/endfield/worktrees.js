@@ -152,36 +152,31 @@ export function phases(lane, now) {
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const pad2 = (n) => String(n).padStart(2, "0");
-const HOUR_STEPS = [1, 2, 3, 4, 6, 12];
+// Tick spacings, in hours: the first that leaves at most 7 ticks across the span.
+const STEPS = [1, 2, 3, 4, 6, 12, 24];
 
 /**
- * The wide map's x axis: linear from the earliest fork (no earlier than a week ago) to now, and the
- * ticks inside it: hours when it spans a day or less, else days, each with a short label.
+ * The wide map's x axis: linear from the earliest event (no earlier than a week ago) to now, and the
+ * ticks inside it on whole local hours, each labelled with its hour, or its weekday at midnight.
  */
 export function timeAxis(lanes, now, x0, x1) {
   const starts = lanes.flatMap((l) => l.events.map((e) => e.at)).filter((t) => t < now);
   const start = Math.max(now - 7 * DAY, Math.min(now - HOUR, ...starts));
   const span = now - start;
   const x = (t) => x0 + ((Math.min(now, Math.max(start, t)) - start) / span) * (x1 - x0);
+  const step = STEPS.find((h) => span / (h * HOUR) <= 7) ?? 24;
   const ticks = [];
-  if (span <= DAY) {
-    const step = (HOUR_STEPS.find((h) => span / (h * HOUR) <= 6) ?? 12) * HOUR;
-    const d = new Date(start);
-    d.setMinutes(0, 0, 0);
-    for (let t = d.getTime(); t <= now; t += HOUR) {
-      const at = new Date(t);
-      if (t > start && at.getHours() % (step / HOUR) === 0) ticks.push({ at: t, label: `${pad2(at.getHours())}:00` });
-    }
-  } else {
-    const d = new Date(start);
-    d.setHours(0, 0, 0, 0);
-    for (d.setDate(d.getDate() + 1); d.getTime() <= now; d.setDate(d.getDate() + 1)) ticks.push({ at: d.getTime(), label: DAYS[d.getDay()] });
+  const d = new Date(start);
+  d.setMinutes(0, 0, 0);
+  for (; d.getTime() <= now; d.setHours(d.getHours() + 1)) {
+    const h = d.getHours();
+    if (d.getTime() > start && h % step === 0) ticks.push({ at: d.getTime(), label: h === 0 ? DAYS[d.getDay()] : `${pad2(h)}:00` });
   }
   return { x, start, ticks };
 }
 
-/** A time as the wide map's pin labels read it: the hour today, else the weekday. */
+/** A time as the wide map's labels read it: the minute within the last day, else the weekday. */
 export function clock(t, now) {
-  const d = new Date(t), n = new Date(now);
-  return d.toDateString() === n.toDateString() ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : DAYS[d.getDay()];
+  const d = new Date(t);
+  return now - t < DAY ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : DAYS[d.getDay()];
 }

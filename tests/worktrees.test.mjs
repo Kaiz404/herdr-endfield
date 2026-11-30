@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseWorktrees, parsePrs, buildLanes, phases, timeAxis, look, STAGE, worktreeOf } from "../skin/mods/endfield/worktrees.js";
+import { parseWorktrees, parsePrs, buildLanes, phases, timeAxis, clock, look, STAGE, worktreeOf } from "../skin/mods/endfield/worktrees.js";
 
 const H = 3600000, D = 24 * H;
 const NOW = Date.parse("2026-12-01T15:00:00Z");
@@ -185,4 +185,17 @@ test("timeAxis: a fork older than a week is clamped to a week ago", () => {
   assert.equal(ax.x(NOW - 7 * D), 0);
   assert.equal(ax.x(NOW - 30 * D), 0);
   assert.equal(ax.x(NOW - 3.5 * D), 350);
+});
+
+test("timeAxis: across days, each local midnight is a tick named by its weekday", () => {
+  const lanes = buildLanes(base({ worktrees: [tree("D:/code/repo", "main"), tree("D:/code/a", "a")], info: { a: { forkAt: NOW - 3 * D } } }));
+  const midnights = timeAxis(lanes, NOW, 0, 600).ticks.filter((k) => new Date(k.at).getHours() === 0);
+  assert.ok(midnights.length >= 2, "three days cross at least two midnights");
+  for (const k of midnights) assert.equal(k.label, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(k.at).getDay()]);
+});
+
+test("clock: within the last day a label is the minute, before that the weekday", () => {
+  const t = NOW - 2 * H, d = new Date(t);
+  assert.equal(clock(t, NOW), `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+  assert.match(clock(NOW - 3 * D, NOW), /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)$/);
 });
