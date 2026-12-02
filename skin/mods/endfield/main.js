@@ -19,6 +19,8 @@
 //   report    the oversight screen, the work area's other stack child
 //   map       Map: every worktree of the open repos as branch rails, the right panel's third tab
 //   mapwide   the map's Expand: the same lanes on a time axis, a work-area stack child like the report
+//   issues    Issues: the focused repo's GitHub issues behind a filter bar, the right panel's fourth tab
+//   prs       PRs: the same for pull requests, the fifth tab
 //   dispatch  the Dispatch dialog (hc send / hc run, on the person's click)
 //   comms     the Comms pane: who sent what to whom
 //   action    a session card action's confirm dialog (the exact hc command, on the person's click)
@@ -41,6 +43,7 @@ import { Toast } from "./toast.js";
 import { CutIn } from "./cutin.js";
 import { Report } from "./report.js";
 import { MapPanel, MapWide } from "./map.js";
+import { GitHubPanel } from "./github.js";
 import { Dispatch } from "./dispatch.js";
 import { Comms } from "./comms.js";
 import { Transcript } from "./transcript.js";
@@ -50,7 +53,7 @@ import { SquadDialog } from "./squadactions.js";
 import { LinkDialog } from "./linkdialog.js";
 import { Dock } from "./docking.js";
 
-const ROLES = { boot: Boot, brand: Brand, footer: Footer, spaces: Spaces, agents: Agents, sortmenu: SortMenu, squadmenu: SquadMenu, squad: SquadDialog, card: Card, tabs: Tabs, tabmenu: TabMenu, pane: PaneHeader, panemenu: PaneMenu, status: Status, toast: Toast, cutin: CutIn, report: Report, map: MapPanel, mapwide: MapWide, dispatch: Dispatch, comms: Comms, transcript: Transcript, action: ActionDialog, archived: Archived, account: AccountDialog, link: LinkDialog, dock: Dock };
+const ROLES = { boot: Boot, brand: Brand, footer: Footer, spaces: Spaces, agents: Agents, sortmenu: SortMenu, squadmenu: SquadMenu, squad: SquadDialog, card: Card, tabs: Tabs, tabmenu: TabMenu, pane: PaneHeader, panemenu: PaneMenu, status: Status, toast: Toast, cutin: CutIn, report: Report, map: MapPanel, mapwide: MapWide, issues: GitHubPanel, prs: GitHubPanel, dispatch: Dispatch, comms: Comms, transcript: Transcript, action: ActionDialog, archived: Archived, account: AccountDialog, link: LinkDialog, dock: Dock };
 // Herdr opens the layout's toast mod with notification props and no role.
 const roleOf = (p) => p.role ?? (p.overlay && "title" in p ? "toast" : null);
 
