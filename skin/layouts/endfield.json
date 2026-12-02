@@ -188,6 +188,26 @@
                           "role": "map"
                         }
                       }
+                    },
+                    {
+                      "id": "issues",
+                      "type": "block",
+                      "content": {
+                        "mod": "endfield",
+                        "props": {
+                          "role": "issues"
+                        }
+                      }
+                    },
+                    {
+                      "id": "prs",
+                      "type": "block",
+                      "content": {
+                        "mod": "endfield",
+                        "props": {
+                          "role": "prs"
+                        }
+                      }
                     }
                   ],
                   "active": "files"

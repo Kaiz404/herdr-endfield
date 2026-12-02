@@ -10,7 +10,7 @@ routes to `toast`. Paper chrome, ink terminal cards, one acid yellow that means
 
 - `main.js` routes a role to its class: `boot`, `brand`, `footer`, `spaces`,
   `agents`, `sortmenu`, `squadmenu`, `squad`, `card`, `tabs`, `pane`, `panemenu`, `status`, `toast`,
-  `cutin`, `report`, `map`, `mapwide`, `dispatch`, `comms`, `transcript`, `action`, `archived`,
+  `cutin`, `report`, `map`, `mapwide`, `issues`, `prs`, `dispatch`, `comms`, `transcript`, `action`, `archived`,
   `account`, `link`, `dock`.
 - Two roles open as panes, `comms` and `transcript` (`pane.split` with `mod:
   "endfield"` and the role in props). `panes()` reports a mod pane's mod but not
@@ -202,7 +202,11 @@ routes to `toast`. Paper chrome, ink terminal cards, one acid yellow that means
   branch rails, `mapwide` its Expand, a third `work-stack` child that
   `toggleMap()` selects; one store all copies share reads git and gh at most
   every 15s while either is in view, and publishes `endfield.map` when it
-  changed; the selected lane is the shared key `endfield.map.sel`).
+  changed; the selected lane is the shared key `endfield.map.sel`), `github.js`
+  (Issues and PRs: one class for both roles; each copy reads `gh` only while
+  it is the open panel, on a render after the folder or a filter changes and
+  every minute after; state, who and sort are kept per role in
+  `localStorage` `endfield.github.<role>`).
 - `transcript.js` is the transcript pane: a Claude Code sub-agent's transcript,
   read-only, with a follow-up box at its foot that sends to the parent
   (`relayOrder()` in `orders.js`). `tools/probe.mjs` reads the file for it.

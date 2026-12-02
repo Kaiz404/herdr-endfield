@@ -230,6 +230,31 @@ rendered at 4x. It is a schematic, not a screenshot.
   either view is selected in both. Git is read every 20 seconds, only while
   the map is in view; without gh (missing, signed out, or a remote machine)
   one muted line says PR state needs gh.
+- **Issues** and **PRs**: two more pills beside Map open the right panel on
+  the focused folder's GitHub issues or pull requests, read with `gh`. In a
+  folder that is not a repo but holds clones, they read its first child repo
+  and say `IN <FOLDER>` beside the count. `// Issues` (or `// Pull requests`),
+  the count with its state (`30 OPEN`, `50+` at the 50-item limit) and a
+  Reload pill. A filter bar under it, every control a 24px pill (ink when on,
+  an outline when off): the state (Open, Closed, All; PRs add Merged, and
+  their Closed means closed without merging), the sort (Newest, Oldest,
+  Recently updated, Most commented) on the right, who (Assigned to me,
+  Created by me, Mentions me; PRs: Review requested, Assigned to me, Created
+  by me), one at a time and off again on a second click, and Labels (the
+  repo's labels with their colour squares; several narrow to items with all
+  of them). Sort and Labels open as a list under the bar, Esc closes it. A
+  text box filters the loaded rows by title or `#number` as you type, and
+  Clear filters shows while anything is off its default. Rows: `#118`, the
+  title, and on the right `✕ CLOSED` or `◆ MERGED` (PRs: `◌ DRAFT`,
+  `✓ APPROVED`, `! CHANGES`, `○ REVIEW` while open); under it the author, the
+  branch or comment count, the age, and up to 3 labels. Click a row for its
+  detail in the same panel: Back (or Esc) and Open on GitHub, the title, the
+  author and age, the labels, for a PR the branch into its base with files
+  and lines changed and its checks (failed ones named), then the
+  description and each comment as Markdown with raw HTML off. Each tab reads
+  GitHub only while it is the open panel: when it opens, when the folder or a
+  filter changes, and every minute after. State, who and sort are kept per
+  tab across restarts; labels reset with the folder.
 - **Dispatch**: a 660px paper dialog with two corner brackets, `// Dispatch`
   under the engine line (`hc send` then a dimmer `to a running agent`, or `hc run`
   then `new agent in a space`) and a barcode, a Send to agent / New agent switch and a round
