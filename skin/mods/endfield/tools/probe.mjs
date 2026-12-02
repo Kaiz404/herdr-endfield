@@ -416,8 +416,9 @@ function sessions(req) {
     if (transcript && !home) watch.add(path.dirname(transcript));
     if (!transcript && project && t.pid) {
       // Claude Code registers its process by pid on its own machine, so two agents in one folder each find theirs.
+      // Its transcript is only written at its first message: until then it has no session to show.
       const own = readJson(path.join(home ?? os.homedir(), ".claude", "sessions", `${t.pid}.json`));
-      if (own?.sessionId && own.cwd === t.cwd && (own.startedAt ?? 0) >= (t.since ?? 0) && stat(path.join(project, `${own.sessionId}.jsonl`))) transcript = path.join(project, `${own.sessionId}.jsonl`);
+      if (own?.sessionId && own.cwd === t.cwd && (own.startedAt ?? 0) >= (t.since ?? 0)) transcript = path.join(project, `${own.sessionId}.jsonl`);
     }
     if (!transcript && project) {
       // No sidecar names the session: take the project's most recently written transcript.

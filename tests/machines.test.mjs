@@ -131,3 +131,22 @@ test("a registry file older than the agent's terminal is an earlier process on a
   assert.notEqual(out.sessions.t6?.sessionId, "session-idle");
   assert.equal(out.sessions.t6?.approx, true);
 });
+
+test("a new session with no transcript yet shows none, never the other session in its folder", () => {
+  const reg = path.join(remote, ".claude", "sessions");
+  const project = path.join(remote, ".claude", "projects", "-srv-fresh");
+  fs.mkdirSync(project, { recursive: true });
+  fs.mkdirSync(reg, { recursive: true });
+  const text = LINES.map((l) => JSON.stringify(l)).join("\n") + "\n";
+  fs.writeFileSync(path.join(project, "session-old.jsonl"), text);
+  fs.writeFileSync(path.join(reg, "992.json"), JSON.stringify({ pid: 992, sessionId: "session-old", cwd: "/srv/fresh" }));
+  fs.writeFileSync(path.join(reg, "993.json"), JSON.stringify({ pid: 993, sessionId: "session-new", cwd: "/srv/fresh" }));
+  const targets = [{ terminal: "t10", cwd: "/srv/fresh", pid: 992 }, { terminal: "t11", cwd: "/srv/fresh", pid: 993 }];
+  const first = probe(targets, { home: remote });
+  assert.equal(first.sessions.t10?.sessionId, "session-old");
+  assert.equal(first.sessions.t11, undefined);
+  fs.writeFileSync(path.join(project, "session-new.jsonl"), text);
+  const then = probe(targets, { home: remote });
+  assert.equal(then.sessions.t11?.sessionId, "session-new", "its first message writes its transcript");
+  assert.equal(then.sessions.t11.approx, false);
+});
