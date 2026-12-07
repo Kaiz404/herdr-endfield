@@ -127,12 +127,13 @@ const PERSONAL = [
 // The official asset CDN may be named in one place: the catalogue fetch-operators.mjs downloads from on the person's machine.
 const CDN = /hg-cdn\.com/i;
 const CATALOGUE = "art-pack/operators.json";
-const IMAGES_ALLOWED = new Set(["preview.png"]);
+// README shots are of the demo fleet (scripts/demo-fleet.mjs) in a Herdr home with no art pack: see CONTRIBUTING.
+const IMAGES_ALLOWED = (rel) => rel === "preview.png" || /^docs\/readme\/screenshot-[a-z0-9-]+\.png$/.test(rel);
 const personal = repoFiles.flatMap((f) => {
   const found = [];
   if (/(^|\/)art\/operators\//.test(f.rel)) found.push(`${f.rel}: files under art/operators are official art and never ship`);
   if (/\.(jsonl|ndjson|log)$/i.test(f.rel) || /herdr-shot/i.test(f.rel)) found.push(`${f.rel}: transcripts, logs and window shots never ship`);
-  if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.rel) && !IMAGES_ALLOWED.has(f.rel)) found.push(`${f.rel}: images ship only as ${[...IMAGES_ALLOWED].join(", ")} (no screenshots, no official art)`);
+  if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.rel) && !IMAGES_ALLOWED(f.rel)) found.push(`${f.rel}: images ship only as preview.png or docs/readme/screenshot-*.png (no official art)`);
   if (BINARY.test(f.rel)) return found;
   text(f).split("\n").forEach((line, i) => {
     for (const [what, re] of PERSONAL) if (re.test(line)) found.push(`${f.rel}:${i + 1}: ${what}: ${line.match(re)[0]}`);

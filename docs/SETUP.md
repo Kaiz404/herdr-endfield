@@ -727,9 +727,9 @@ The skin plays its alerts only when Herdr's `sounds.enabled` is `false`. Herdr p
 
 ## FAQ
 
-### Why are there no images in the repo?
+### Why are there so few images in the repo?
 
-The operator art is © Hypergryph / Gryphline. The [fan content guidelines](https://endfield.gryphline.com/en-us/news/4497) prohibit works that copy official material without clear originality. So the repo holds only a catalogue: URLs on the official site, a sha256 for each file, and crop settings. You download and build the art on your own machine. `node scripts/verify.mjs --static` runs in CI and fails on any image other than `preview.png`, on any file under `art/operators/`, and on links to the official CDN outside the catalogue. `preview.png` is a schematic drawn from the layout's settings preview, not a screenshot.
+The operator art is © Hypergryph / Gryphline. The [fan content guidelines](https://endfield.gryphline.com/en-us/news/4497) prohibit works that copy official material without clear originality. So the repo holds only a catalogue: URLs on the official site, a sha256 for each file, and crop settings. You download and build the art on your own machine. `node scripts/verify.mjs --static` runs in CI and fails on any image other than `preview.png` and the README screenshots (`docs/readme/screenshot-*.png`), on any file under `art/operators/`, and on links to the official CDN outside the catalogue. `preview.png` is a schematic drawn from the layout's settings preview. The README screenshots show the demo fleet in a Herdr home with no art pack, so they hold no official art. The README's other panels are SVGs drawn by `docs/readme/make_panels.py`.
 
 ### Does it need root or admin rights, or access to my home folder?
 
