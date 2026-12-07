@@ -11,7 +11,7 @@ With a pack, each agent's party chip in the sidebar, the pane name plates, Dispa
 
 Use art you made, art you commissioned, or art whose licence lets you crop and recolour it.
 
-Official Arknights: Endfield art is © Hypergryph / Gryphline. You can keep it on your own machine for your own use. Do not commit it, publish it, or ship it in a fork, a pack or a screenshot set. The official [fan content guidelines](https://endfield.gryphline.com/en-us/news/4497) prohibit works that copy official material without clear originality, and works that could be mistaken for official content. `scripts/verify.mjs` fails on any image other than `preview.png` and on any file under `art/operators/`, so CI catches it.
+Official Arknights: Endfield art is © Hypergryph / Gryphline. You can keep it on your own machine for your own use. Do not commit it, publish it, or ship it in a fork, a pack or a screenshot set. The official [fan content guidelines](https://endfield.gryphline.com/en-us/news/4497) prohibit works that copy official material without clear originality, and works that could be mistaken for official content. `scripts/verify.mjs` fails on any image other than `preview.png` and the README screenshots it pins by sha256, and on any file under `art/operators/`, so CI catches it.
 
 ## Fetch the official operators
 

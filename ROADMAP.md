@@ -6,7 +6,7 @@ Direction, not promises. Each item ships only when it passes `verify.mjs` and lo
 
 The game-UI redesign shipped in 0.2.0, and the fleet tools in 0.3.0 (see [CHANGELOG.md](CHANGELOG.md)). What is left from them:
 
-- A screenshot set from a demo session (`scripts/demo-fleet.mjs`), in light and dark, with no official art, personal folders or terminal contents in it.
+- A light screenshot to sit beside the README's night one (`docs/readme/screenshot-squads.png`), taken the same way: see CONTRIBUTING's README screenshots.
 - The follow-ups from the 0.3.0 reviews, tracked in [issue #31](https://github.com/Kaiz404/herdr-endfield/issues/31). They cover the Finished slip before Waiting, Waiting in the tab and space signals, Archive's dialog closed while ending, logging failed identity rereads, and a few races in the transcript pane and the session card. None has been seen live.
 
 ## 2. Native GUI sessions through an ACP bridge

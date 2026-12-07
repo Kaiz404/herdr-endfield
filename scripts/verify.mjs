@@ -2,6 +2,7 @@
 // node scripts/verify.mjs            static checks on this repo, then live checks on the Herdr home
 // node scripts/verify.mjs --static   repo only; needs no Herdr (what CI runs)
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, existsSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
 import { join, basename } from "node:path";
 import { tmpdir } from "node:os";
@@ -127,12 +128,16 @@ const PERSONAL = [
 // The official asset CDN may be named in one place: the catalogue fetch-operators.mjs downloads from on the person's machine.
 const CDN = /hg-cdn\.com/i;
 const CATALOGUE = "art-pack/operators.json";
-const IMAGES_ALLOWED = new Set(["preview.png"]);
+// README shots are of the demo fleet in a Herdr home with no art pack (CONTRIBUTING). CI can't read pixels, so each is
+// pinned by sha256: a new or changed shot needs a reviewed edit here.
+const SCREENSHOTS = { "docs/readme/screenshot-squads.png": "9b5e74dc96a6666ccd647c13b526a98b4da8b2c30bbcfb3fa3cc411a1accd694" };
+const sha256 = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const personal = repoFiles.flatMap((f) => {
   const found = [];
   if (/(^|\/)art\/operators\//.test(f.rel)) found.push(`${f.rel}: files under art/operators are official art and never ship`);
   if (/\.(jsonl|ndjson|log)$/i.test(f.rel) || /herdr-shot/i.test(f.rel)) found.push(`${f.rel}: transcripts, logs and window shots never ship`);
-  if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.rel) && !IMAGES_ALLOWED.has(f.rel)) found.push(`${f.rel}: images ship only as ${[...IMAGES_ALLOWED].join(", ")} (no screenshots, no official art)`);
+  if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.rel) && f.rel !== "preview.png" && !(f.rel in SCREENSHOTS)) found.push(`${f.rel}: images ship only as preview.png or a screenshot pinned in SCREENSHOTS (no official art)`);
+  if (f.rel in SCREENSHOTS && sha256(f.p) !== SCREENSHOTS[f.rel]) found.push(`${f.rel}: does not match its sha256 in SCREENSHOTS; check the new shot, then update the pin`);
   if (BINARY.test(f.rel)) return found;
   text(f).split("\n").forEach((line, i) => {
     for (const [what, re] of PERSONAL) if (re.test(line)) found.push(`${f.rel}:${i + 1}: ${what}: ${line.match(re)[0]}`);
