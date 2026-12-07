@@ -49,7 +49,7 @@ node scripts/install.mjs
 </tr>
 <tr>
 <td><img src="docs/readme/chip-undo.svg" alt="Undo" width="112"></td>
-<td>Every piece has a check and an undo step in <a href="docs/SETUP.md"><b>docs/SETUP.md</b></a>, with updating, uninstall and troubleshooting.</td>
+<td>Every piece has a check and an undo step in <a href="docs/SETUP.md"><b>docs/SETUP.md</b></a>: the layout, the portraits, which operator each agent gets, sounds, the Claude Code statusline and theme, the PowerShell prompt, Dispatch and Comms, chat actions, Archive and Resume, arranging squads, several Claude accounts, the home base, updating, uninstall, troubleshooting, and what data the skin keeps.</td>
 </tr>
 </table>
 
@@ -68,7 +68,7 @@ node scripts/install.mjs
 
 | Feature | What you get |
 | --- | --- |
-| **Squads** | The sidebar groups your agents by project, one squad per space. With the optional portraits, each agent is drawn as one of 36 operators, cast by its model: a stronger model draws a stronger operator, and sibling sub-agents draw different ones. See [Casting](docs/CASTING.md). |
+| **Squads** | The sidebar groups your agents by project, one squad per space. With the optional portraits, each agent is drawn as one of 36 operators, cast by its model: a stronger model draws a stronger operator, and sibling sub-agents draw different ones. The portrait is on the row, and the callsign, such as `PERLICA`, is on the session panel. See [Casting](docs/CASTING.md). |
 | **Rows you can read at a glance** | The program (`CLAUDE`, `CODEX`) or the sub-agent type (`POTETO-AGENT`, `EXPLORE`), then model and effort, run time, background tasks, a status word, and the task with a context gauge. The status is Generating, Waiting, Needs input, Finished, Idle or Error. Waiting means the turn ended but background work it started still runs. Idle agents fold to one line. |
 | **Sub-agents** | They hang under the agent that started them: the running ones first, then **+N earlier** for the finished ones. |
 | **Arrange squads** | Drag a squad to reorder it, and the others slide aside to show where it lands. In Tab order, drag a chat within its squad. Double-click a squad's name to rename it, and right-click its header for a menu. |
@@ -79,8 +79,8 @@ node scripts/install.mjs
 
 | Feature | What you get |
 | --- | --- |
-| **Session panel** | Hover an agent or a sub-agent: context, tool calls, background tasks, its last action and any question it is waiting on. Right-click the row to keep it open. Its buttons rename the chat or change its model, effort or mode. Each one shows the exact command and runs it only when you confirm. |
-| **Move and dock chats** | Drag an agent row onto another squad's header to move the chat there, or out into the work area to split it beside the current pane. A tab dragged down out of the tab strip docks the same way. The program keeps running. |
+| **Session panel** | Hover an agent or a sub-agent: context, tool calls, background tasks, its last action and any question it is waiting on. Right-click the row to keep it open. Its buttons rename the chat or change its model, effort or mode. Each one keeps the exact command one click away and runs it only when you confirm. |
+| **Move and dock chats** | Drag an agent row onto another squad's header to move the chat there, or out into the work area to split it beside the current pane. A tab dragged down out of the tab strip docks the same way. Drop zones show where it lands, and the program keeps running. |
 | **Transcript pane** | One pane for a Claude Code sub-agent, with a box to send it a follow-up through its parent. |
 | **Needs-input banner** | It shows the agent's question, with **Answer** and **Later**. A finished agent gets a short **Finished** slip. |
 | **Archive and Resume** | Archive ends a chat and keeps its transcript. Resume opens it again in a new tab. Archive squad does this for every chat in a squad, then closes its space. |
@@ -144,7 +144,7 @@ node scripts/install.mjs
 </tr>
 <tr>
 <td><img src="docs/readme/chip-legal.svg" alt="Legal" width="112"></td>
-<td>Unofficial fan project. Not affiliated with, endorsed by or sponsored by Hypergryph, Gryphline or the Herdr project. This repo contains no official art, logos or assets: every panel on this page is drawn by <a href="docs/readme/make_panels.py"><code>docs/readme/make_panels.py</code></a>. See the <a href="https://endfield.gryphline.com/en-us/news/4497">fan content guidelines</a>.</td>
+<td>Unofficial fan project. Not affiliated with, endorsed by or sponsored by Hypergryph, Gryphline or the Herdr project. This repo contains no official art, logos or assets. The screenshot shows program tiles, and every other panel on this page is drawn by <a href="docs/readme/make_panels.py"><code>docs/readme/make_panels.py</code></a>. See the <a href="https://endfield.gryphline.com/en-us/news/4497">fan content guidelines</a>.</td>
 </tr>
 </table>
 

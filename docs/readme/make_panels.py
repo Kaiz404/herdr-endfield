@@ -1,4 +1,4 @@
-"""Writes every README panel in docs/readme/. Rerun after changing a panel:
+"""Writes every README panel in docs/readme/. Rerun after changing a panel (needs fontTools):
 python docs/readme/make_panels.py
 
 Text is drawn as outlines of the bundled Endfield Wide face (Saira, OFL), so the
@@ -20,9 +20,9 @@ GLYPHS = FONT.getGlyphSet()
 CMAP = FONT.getBestCmap()
 UPM = FONT["head"].unitsPerEm
 
-INK, INK2, PAPER, CANVAS = "#191919", "#262626", "#EEEDEC", "#E5E5E5"
+INK, INK2, PAPER = "#191919", "#262626", "#EEEDEC"
 YELLOW, PINK, GREEN, BLUE, ORANGE = "#FFFA00", "#FF1AAC", "#00FFA2", "#22A6F2", "#F97501"
-MUTED, RULE, LIME, RED = "#8A8A8A", "#D9D9D9", "#B8F500", "#FF3B30"
+MUTED, RULE, LIME = "#8A8A8A", "#D9D9D9", "#B8F500"
 W = 1760
 
 
@@ -239,8 +239,7 @@ STICKER_DEFS = hatch("hz", "#00000018", 22, 7) + '<filter id="ds" x="-30%" y="-3
 def hero():
     w, h = 2000, 1500
     defs = (STICKER_DEFS + '<clipPath id="yb"><rect x="70" y="70" width="1780" height="900"/></clipPath>'
-            + '<filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="30" stdDeviation="30" flood-opacity=".35"/></filter>'
-            + hatch("hh", "#00000010", 26, 9))
+            + '<filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="30" stdDeviation="30" flood-opacity=".35"/></filter>')
     title_w = measure("ENDFIELD FOR HERDR", 132)
     body = (
         f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>'
@@ -270,13 +269,6 @@ def stickers():
     body = (sticker("generating", 220, 120, -4) + sticker("needs-input", 640, 120, 3) + sticker("finished", 1080, 118, -3)
             + sticker("field-tested", 1520, 120, 9))
     return svg(W, 240, body, defs)
-
-
-def divider():
-    body = (f'<rect y="26" width="{W}" height="3" fill="{MUTED}"/><rect x="0" y="20" width="220" height="15" fill="{YELLOW}"/>'
-            + "".join(f'<rect x="{250 + i * 22}" y="20" width="12" height="15" fill="{MUTED}"/>' for i in range(4))
-            + f'<path d="M{W - 40} 14l14 14l-14 14l-14-14z" fill="{INK}"/>')
-    return svg(W, 56, body)
 
 
 def signoff():
@@ -329,7 +321,6 @@ PANELS = {
     "sub-docs": lambda: sub("FIELD MANUALS", "DOCS // MORE"),
     "banner-install": lambda: banner("DEPLOY 01 / HERDR LAYOUT", "Install", "NODE 18+ / GIT / HERDR", setup_art()),
     "banner-squad": lambda: banner("FIELD OPS / ENDFIELD", "Squads", "ONE SQUAD PER SPACE", windows_art()),
-    "divider": divider,
     "signoff": signoff,
     "footer": footer,
     "button-license": lambda: button("MIT LICENSE", GREEN, 270),
@@ -342,5 +333,5 @@ PANELS = {
 
 if __name__ == "__main__":
     for name, make in PANELS.items():
-        (OUT / f"{name}.svg").write_text(make(), encoding="utf-8")
+        (OUT / f"{name}.svg").write_text(make(), encoding="utf-8", newline="\n")
     print(f"wrote {len(PANELS)} panels to {OUT.relative_to(ROOT)}")

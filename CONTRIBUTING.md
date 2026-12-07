@@ -45,20 +45,20 @@ These keep the skin coherent. A change that breaks one needs a reason in its PR.
 
 `verify.mjs --static` fails on each of these:
 
-- Official art: anything under `art/operators/`, any image other than `preview.png` and `docs/readme/screenshot-*.png`, and links to the game's asset CDN anywhere except `art-pack/operators.json`. Every URL in that catalogue must be on the official site or its CDN (no wikis or mirrors), and every source needs its sha256.
-- Personal data: absolute paths with a user name (`C:\Users\<name>`, `/home/<name>`), email addresses, session ids, Herdr ids, transcripts, logs and window shots.
+- Official art: anything under `art/operators/`, any image other than `preview.png` and the README screenshots pinned by sha256 in `verify.mjs`, and links to the game's asset CDN anywhere except `art-pack/operators.json`. Every URL in that catalogue must be on the official site or its CDN (no wikis or mirrors), and every source needs its sha256.
+- Personal data: absolute paths with a user name (`C:\Users\<name>`, `/home/<name>`), email addresses, session ids, Herdr ids, transcripts, logs, and window shots other than the pinned README screenshots.
 
 Before you attach a screenshot to an issue or PR, crop out terminal contents and folder names.
 
 ### README screenshots
 
-A README screenshot shows only the demo fleet, with no portraits. Terminals live in herdr-core, which every Herdr window shares, so a second window still lists your own spaces. Take the shot from a throwaway home:
+A README screenshot shows the demo fleet, with no portraits. Its counts (active agents, spaces) may include your own agents; nothing else of yours may show. Terminals live in herdr-core, which every Herdr window shares, so a second window still lists your own spaces. Take the shot from a throwaway home:
 
 1. Set `HERDR_APP_HOME` to an empty folder for every command below, then run `node scripts/install.mjs`. The home has no `art/`, so every agent draws its program tile.
 2. In that home's `shared.json`, set `"frame.welcomed": "finished"`, so the welcome dialog stays closed. Then open the window with `herdr-app`.
 3. Run `herdr-app do layout.switch --name endfield` and `herdr-app do endfield.toggleSpaces`. Folding Spaces hides your space names.
-4. Run `node scripts/demo-fleet.mjs up`. Move each demo space to the top with `herdr-app do space.move --id <space> --index <n>`, and select the first with `space.select`. Your squads then sit below the frame.
-5. Run `herdr-app shot docs/readme/screenshot-<name>.png`. Check every pixel for your own names, paths and tasks before you commit it.
+4. Run `node scripts/demo-fleet.mjs up`. Move each demo space to the top with `herdr-app do space.move --id <space> --index <n>` (`herdr-app ls` lists the ids), and select the first with `space.select`. Your squads then sit below the frame.
+5. Run `herdr-app shot docs/readme/screenshot-<name>.png`. Check every pixel for your own names, paths and tasks. CI does not read pixels, so add the file's sha256 to `SCREENSHOTS` in `scripts/verify.mjs`; a reviewer checks the shot when that line changes.
 6. Run `node scripts/demo-fleet.mjs down`, then `herdr-app do window.close`. Your spaces return to their old order.
 
 ## Proposing a design
